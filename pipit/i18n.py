@@ -211,6 +211,9 @@ TEXTES: dict[str, dict[str, str]] = {
     "maj.dispo": _t("La version {nouvelle} est disponible (vous avez la {version}).",
                     "Version {nouvelle} is available (you have {version})."),
     "maj.installer": _t("Installer maintenant", "Install now"),
+    "maj.non_verifiee": _t(
+        "Impossible de vérifier s'il existe une version plus récente que Pipit {version}.\n\nVérifiez votre connexion, ou ouvrez la page de téléchargement.",
+        "Could not check for a version newer than Pipit {version}.\n\nCheck your connection, or open the download page."),
     "maj.page": _t("Ouvrir la page", "Open the page"),
     "maj.plus_tard": _t("Plus tard", "Later"),
     "maj.telechargement": _t("Téléchargement de la mise à jour…", "Downloading the update…"),

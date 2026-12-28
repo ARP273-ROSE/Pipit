@@ -379,12 +379,30 @@ class FenetreReglages(QtWidgets.QWidget):
             try:
                 import updater
                 info = updater.check(__version__)
-            except Exception:                           # noqa: BLE001
-                info = None
+                if not info and updater.DERNIERE_ERREUR:
+                    info = {"erreur": updater.DERNIERE_ERREUR}
+            except Exception as e:                      # noqa: BLE001
+                info = {"erreur": str(e) or type(e).__name__}
             self._maj_signal.emit(info, manuel)
         threading.Thread(target=travail, daemon=True, name="pipit-maj").start()
 
+    def _maj_non_verifiee(self, erreur: str) -> None:
+        """« Impossible de vérifier » n'est pas « à jour » (réseau coupé, certificat refusé…)."""
+        import updater
+        boite = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Icon.Warning, tr("maj.titre"),
+                                    tr("maj.non_verifiee", version=__version__), parent=self)
+        boite.setDetailedText(erreur)
+        page = boite.addButton(tr("maj.page"), QtWidgets.QMessageBox.ButtonRole.AcceptRole)
+        boite.addButton(tr("maj.plus_tard"), QtWidgets.QMessageBox.ButtonRole.RejectRole)
+        boite.exec()
+        if boite.clickedButton() is page:
+            QtGui.QDesktopServices.openUrl(QtCore.QUrl(f"https://github.com/{updater.REPO}/releases/latest"))
+
     def _resultat_maj(self, info, manuel: bool) -> None:
+        if info and "erreur" in info:
+            if manuel:
+                self._maj_non_verifiee(info["erreur"])
+            return
         if not info:
             if manuel:
                 QtWidgets.QMessageBox.information(self, tr("maj.titre"), tr("maj.a_jour", version=__version__))
