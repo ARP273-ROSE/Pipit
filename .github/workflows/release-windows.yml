@@ -13,6 +13,10 @@ on:
       version:
         description: "Version a construire (sans le v), ex. 1.2.3"
         required: true
+      brouillon:
+        description: "Publier en BROUILLON, a verifier avant de le rendre visible"
+        type: boolean
+        default: false
   # Appelable depuis un autre workflow du depot. C'est indispensable quand une
   # CI cree elle-meme le tag : GitHub ne declenche aucun workflow sur un
   # evenement produit par le jeton d'un workflow (protection anti-boucle), si
@@ -276,7 +280,7 @@ jobs:
           token: ${{ secrets.RELEASE_TOKEN || github.token }}
           name: ${{ steps.kit.outputs.nom_affiche }} ${{ steps.version.outputs.value }}
           tag_name: v${{ steps.version.outputs.value }}
-          draft: false
+          draft: ${{ inputs.brouillon == true }}
           files: |
             installer_out/${{ steps.kit.outputs.nom_fichier }}-Setup-${{ steps.version.outputs.value }}.exe
             installer_out/${{ steps.kit.outputs.nom_fichier }}-Setup.exe
@@ -329,6 +333,7 @@ jobs:
       # la derniere version. Jamais apres un brouillon, et jamais si la
       # nouvelle Release n'est pas en ligne avec ses fichiers.
       - name: Ne garder que cette Release (release_unique)
+        if: ${{ inputs.brouillon != true }}
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
